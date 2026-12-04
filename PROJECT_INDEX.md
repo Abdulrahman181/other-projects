@@ -2,5 +2,5 @@
 
 | Project | Source repository |
 |---|---|
-| `Scrappig_SHEGLAM` | [Scrappig_SHEGLAM](./projects/Scrappig_SHEGLAM/) |
+| `scraping-sheglam` | [scraping-sheglam](./projects/scraping-sheglam/) |
 | `fastapi-appointment-booking-system` | [fastapi-appointment-booking-system](./projects/fastapi-appointment-booking-system/) — FastAPI + SQLite + JWT appointment booking application |

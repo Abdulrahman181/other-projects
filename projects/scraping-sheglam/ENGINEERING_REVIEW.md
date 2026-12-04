@@ -1,7 +1,7 @@
-# Engineering review — Scrappig_SHEGLAM
+# Engineering review — scraping-sheglam
 
 **Review date:** 2026-10-14  
-**Repository:** `Abdulrahman181/Scrappig_SHEGLAM`  
+**Repository:** `Abdulrahman181/scraping-sheglam`  
 **Scope:** all tracked Python, Notebook, README, and repository-level dependency/config files.
 
 ## Executive summary

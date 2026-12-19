@@ -13,7 +13,7 @@ from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from passlib.context import CryptContext
-from jose import JWTError, jwt
+import jwt
 from pydantic import BaseModel, EmailStr
 
 # ============ Configuration ============
@@ -121,7 +121,7 @@ def get_current_admin(token: str = Depends(oauth2_scheme)):
         username: str = payload.get("sub")
         if username != ADMIN_USERNAME:
             raise credentials_exception
-    except JWTError:
+    except jwt.InvalidTokenError:
         raise credentials_exception
     return username
 

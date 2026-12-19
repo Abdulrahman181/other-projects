@@ -15,7 +15,6 @@ import plotly.express as px
 import plotly.graph_objects as go
 import seaborn as sns
 import streamlit as st
-
 from data_utils import DataValidationError, load_products
 
 REPOSITORY_DIR = Path(__file__).resolve().parent

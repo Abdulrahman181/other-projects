@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-
 from data_utils import DataValidationError, clean_products, load_products
 
 COLUMNS = ["Category", "Name", "Price", "Stars", "Subcategory", "Best Seller"]

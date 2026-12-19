@@ -3,18 +3,17 @@ Appointment Booking System - Backend
 FastAPI + SQLite + JWT Authentication
 """
 import os
-from datetime import datetime, timedelta
-from typing import Optional, List
+from datetime import UTC, datetime, timedelta
 
-from fastapi import FastAPI, Depends, HTTPException, status
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, Session
 from passlib.context import CryptContext
-import jwt
 from pydantic import BaseModel, EmailStr
+from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import Session, sessionmaker
 
 # ============ Configuration ============
 SECRET_KEY = os.getenv("SECRET_KEY", "CHANGE_THIS_IN_PRODUCTION_" + os.urandom(16).hex())
@@ -44,7 +43,7 @@ class Booking(Base):
     preferred_date = Column(String, nullable=False)
     details = Column(Text, nullable=True)
     status = Column(String, default="New")  # New / Contacted / Confirmed / Cancelled
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC).replace(tzinfo=None))
 
 
 Base.metadata.create_all(bind=engine)
@@ -68,7 +67,7 @@ class BookingCreate(BaseModel):
     email: EmailStr
     service: str
     preferred_date: str
-    details: Optional[str] = None
+    details: str | None = None
 
 
 class BookingOut(BookingCreate):
@@ -105,7 +104,7 @@ def verify_admin(username: str, password: str) -> bool:
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = datetime.now(UTC).replace(tzinfo=None) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
@@ -165,7 +164,7 @@ def admin_login(form_data: OAuth2PasswordRequestForm = Depends()):
     return {"access_token": token, "token_type": "bearer"}
 
 
-@app.get("/api/admin/bookings", response_model=List[BookingOut])
+@app.get("/api/admin/bookings", response_model=list[BookingOut])
 def list_bookings(
     db: Session = Depends(get_db), current_admin: str = Depends(get_current_admin)
 ):
@@ -202,4 +201,3 @@ def delete_booking(
         raise HTTPException(status_code=404, detail="Appointment not found")
     db.delete(booking)
     db.commit()
-    return None
